@@ -17,6 +17,8 @@
 - 로그인된 [Codex CLI](https://github.com/openai/codex) (`codex login`). 0.180.0에서 테스트했고, 이전 버전에는 필요한 옵션이 없을 수 있습니다.
 - Python 3.8 이상, 추가 패키지 없음
 
+Claude Code용 Codex 플러그인은 필요 없습니다. 두 스킬은 Codex CLI를 직접 실행합니다.
+
 ## 설치
 
 ```bash

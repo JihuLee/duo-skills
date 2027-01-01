@@ -17,6 +17,8 @@ Use `idea-duo` to widen the options and `research-duo` to work on one hard, chec
 - [Codex CLI](https://github.com/openai/codex), logged in (`codex login`). Tested with 0.180.0; older versions may lack options the skills use.
 - Python 3.8 or later, no extra packages
 
+The Codex plugin for Claude Code is not needed: both skills run the Codex CLI directly.
+
 ## Install
 
 ```bash
