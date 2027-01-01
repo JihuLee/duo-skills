@@ -88,6 +88,12 @@ Each skill keeps its own setting. Replace `idea-duo` with `research-duo` as need
 - A model or effort that Codex does not list is refused, never silently replaced.
 - Settings are saved in `~/.config/<skill>/config.json` and do not change Codex's own config.
 
+## Check your Codex limit
+
+`/idea-duo limits` (or `/research-duo limits`) shows how much of each Codex usage window is used and when it resets. It makes no model call, so it costs nothing. Both skills also check before calling Codex: if the limit is used up, nothing is sent and you are told when it resets.
+
+This uses Codex's experimental app server and a ChatGPT login. If the limits cannot be read, the skills go on without the check.
+
 ## Good to know
 
 - What you send goes to OpenAI through your own Codex login, and both Claude and Codex usage are consumed. Leave out what you want to keep private.

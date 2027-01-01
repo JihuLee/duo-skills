@@ -2,7 +2,7 @@
 name: research-duo
 description: Claude leads and hands self-contained hard pieces of research work to a Codex (GPT) model such as Astra, then checks what comes back, and re-plans when it fails. Covers proving or refuting a lemma or theorem, derivations, counterexample search, critique of a method or argument, and a fresh diagnosis after Claude has failed twice. Also shows or changes the Codex model and effort it uses. Use when someone asks to have Codex or Astra prove, derive, refute or critique something, wants Claude to orchestrate another model, or is stuck on such a piece (then propose it and wait), in any language (e.g. "이 보조정리 astra한테 증명시켜줘", "astra로 반례 찾아줘", "research-duo 모델 바꿔줘"). Not for brainstorming ideas (use idea-duo), prior-work checks (use novelty-gate) or writing code.
 compatibility: Claude Code, with the Codex CLI installed and logged in. Python 3.8+ stdlib only.
-argument-hint: "[--model M] [--effort E] <what to prove, derive, refute or critique>  |  config [--model M] [--effort E]  |  models"
+argument-hint: "[--model M] [--effort E] <what to prove, derive, refute or critique>  |  config [--model M] [--effort E]  |  models  |  limits"
 ---
 
 # Research duo
@@ -20,8 +20,9 @@ Runner: `python3 <this-skill-dir>/scripts/codex_ask.py` (called `RUN` below). Ta
 | see what is available | `RUN models` |
 | another model just this time | add `--model M` / `--effort E` to each `RUN ask` of this task |
 | back to the defaults | `RUN config --reset` |
+| see how much Codex usage is left | `RUN limits` (no model call) |
 
-`M` is an exact model id, `<family>-latest` (such as `astra-latest`), or `inherit` (Codex's own config). Never substitute another model when one is refused; show the error and let the user choose. If the request is only about settings, stop after that.
+`M` is an exact model id, `<family>-latest` (such as `astra-latest`), or `inherit` (Codex's own config). Never substitute another model when one is refused; show the error and let the user choose. If the request is only about settings or limits, stop after that. `limits` prints times in this machine's zone; give them in the user's.
 
 ## 1. Route
 
@@ -42,6 +43,8 @@ Every call sends text to OpenAI and uses the user's Codex quota.
 - **Standing permission:** if the project's CLAUDE.md or the user allows delegation without asking, stay inside the limits it states, and say in one line when you do it.
 
 If what you would send contains something the user may not want to share, such as unpublished results or data, and they have not already agreed to send it, ask first. Send the least that makes the piece solvable.
+
+**Check what is left** with `RUN limits` before the first call of a task. Used up: do not call; say when it resets, and offer to do the parts that are yours now (statement, counterexample search, plan). At 80% or more and the task may take several calls: say so and ask before starting. If it cannot be read, go on.
 
 ## 3. Hand-off
 Make a run folder `research-duo/<YYYY-MM-DD>-<slug>/` in the working directory. Each prompt file contains:

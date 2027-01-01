@@ -11,6 +11,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from pathlib import Path
 
 CODEX_HOME = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
@@ -81,6 +83,77 @@ def resolve(model, effort):
     return slug, level, shown_model or "Codex default", shown_level or "Codex default"
 
 
+def read_limits():
+    """Codex usage limits, read from its app server without a model call. None if unavailable."""
+    try:
+        p = subprocess.Popen(["codex", "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             stderr=subprocess.DEVNULL, text=True)
+    except OSError:
+        return None
+    timer = threading.Timer(15, p.kill)
+    timer.start()
+
+    def send(msg):
+        p.stdin.write(json.dumps(msg) + "\n")
+        p.stdin.flush()
+
+    try:
+        send({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": SKILL, "version": "1"}}})
+        for line in p.stdout:
+            msg = json.loads(line)
+            if msg.get("id") == 1:
+                send({"method": "initialized"})
+                send({"id": 2, "method": "account/rateLimits/read"})
+            elif msg.get("id") == 2:
+                result = msg.get("result")
+                return result if isinstance(result, dict) and result.get("rateLimits") else None
+    except (OSError, ValueError, AttributeError):
+        pass
+    finally:
+        timer.cancel()
+        p.kill()
+        p.wait()
+    return None
+
+
+def windows(limits):
+    """[(name, used percent, reset text)] for every window Codex reports."""
+    rows = []
+    groups = limits.get("rateLimitsByLimitId") or {"codex": limits["rateLimits"]}
+    for key, group in groups.items():
+        for part in ("primary", "secondary"):
+            w = (group or {}).get(part)
+            if not w or w.get("usedPercent") is None:
+                continue
+            mins = w.get("windowDurationMins") or 0
+            span = f"{mins // 1440}-day" if mins >= 1440 else f"{mins // 60}-hour" if mins >= 60 else part
+            name = span if key == "codex" else f"{group.get('limitName') or key} {span}"
+            at, reset = w.get("resetsAt"), "unknown"
+            if at:
+                left = max(0, int(at - time.time())) // 60
+                wait = f"{left // 1440}d {left % 1440 // 60}h" if left >= 1440 else f"{left // 60}h {left % 60}m"
+                reset = f"{time.strftime('%Y-%m-%d %H:%M UTC%z', time.localtime(at))} (in {wait})"
+            rows.append((name, w["usedPercent"], reset))
+    return rows
+
+
+def used_up(limits):
+    credits = limits["rateLimits"].get("credits") or {}
+    return limits.get("ordinaryUsageAllowed") is False and not (credits.get("hasCredits") or credits.get("unlimited"))
+
+
+def show(rows):
+    return "\n".join(f"{name:8} {used:>3}% used, resets {reset}" for name, used, reset in rows)
+
+
+def cmd_limits(_):
+    limits = read_limits()
+    if not limits:
+        die("could not read the Codex limits (not logged in with ChatGPT, or this Codex version does not report them)")
+    print(show(windows(limits)))
+    print("status:  " + ("USED UP, calls will fail until a reset" if used_up(limits) else "available"))
+
+
 def cmd_config(a):
     if a.reset:
         CONFIG.unlink(missing_ok=True)
@@ -111,6 +184,13 @@ def cmd_ask(a):
     except OSError as err:
         die(f"cannot read the prompt: {err}")
     out = Path(a.out).resolve()
+    limits = read_limits()
+    if limits and used_up(limits):
+        print(f"{SKILL}: Codex usage limit reached; nothing was sent.\n{show(windows(limits))}", file=sys.stderr)
+        sys.exit(3)
+    for name, used, reset in windows(limits) if limits else []:
+        if used >= 80:
+            print(f"warning: {name} Codex limit {used}% used, resets {reset}")
     out.parent.mkdir(parents=True, exist_ok=True)
     print(f"Codex model: {m}, effort: {e}", flush=True)
     with tempfile.TemporaryDirectory(prefix=f"{SKILL}-") as tmp:
@@ -143,6 +223,7 @@ def main():
     c.add_argument("--reset", action="store_true")
     c.set_defaults(fn=cmd_config)
     sub.add_parser("models", help="list available models and efforts").set_defaults(fn=cmd_models)
+    sub.add_parser("limits", help="show how much Codex usage is left").set_defaults(fn=cmd_limits)
     k = sub.add_parser("ask", help="run Codex on a prompt file")
     k.add_argument("--prompt-file", required=True)
     k.add_argument("--out", required=True)

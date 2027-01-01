@@ -2,7 +2,7 @@
 name: idea-duo
 description: Brainstorms with two model families at once. Claude and a Codex (GPT) model each generate ideas without seeing the other's, then Claude compares, merges and, on request, has both attack the finalists. Also shows or changes which Codex model and effort it uses. Use when someone wants fresh ideas from Codex or Astra together with Claude, asks for idea-duo, or wants to change the idea-duo model, in any language (e.g. "astra랑 같이 아이디어 내줘", "아이디어 발산해줘", "idea-duo 모델 바꿔줘"). Not for vetting one existing idea against prior work (use novelty-gate) or for handing coding or debugging to Codex.
 compatibility: Claude Code, with the Codex CLI installed and logged in. Python 3.8+ stdlib only.
-argument-hint: "[--model M] [--effort E] [--n 8] <topic>  |  config [--model M] [--effort E]  |  models"
+argument-hint: "[--model M] [--effort E] [--n 8] <topic>  |  config [--model M] [--effort E]  |  models  |  limits"
 ---
 
 # Idea duo
@@ -21,11 +21,13 @@ Map the request to one of these:
 | see what is available | `RUN models` |
 | another model just this time | add `--model M` / `--effort E` to `RUN ask` |
 | back to the defaults | `RUN config --reset` |
+| see how much Codex usage is left | `RUN limits` (no model call) |
 
 - `M` is an exact model id, `<family>-latest` (such as `astra-latest`, `sol-latest`: the newest version of that family Codex lists), or `inherit` (whatever `~/.codex/config.toml` says). `E` is a level the model supports, or `inherit`.
 - Change the saved default only when the user means it to last. "이번엔 sol로" is a one-off.
 - Never substitute another model when one is refused. Show the error and the list, and let the user choose.
-- If the request is only about settings, stop after that.
+- If the request is only about settings or limits, stop after that.
+- `limits` prints times in this machine's zone; give them in the user's.
 
 ## 1. Brief
 Make a run folder `idea-duo/<YYYY-MM-DD>-<slug>/` in the working directory. Write `brief.md`: the problem, background, constraints (data, compute, time), what was already tried or rejected, what a good idea looks like, and the number of ideas (default 8). Inline what matters from the user's files, since Codex runs in an empty folder. Ask the user something only if the topic itself is unclear.
@@ -35,6 +37,8 @@ The brief must not contain your own ideas, leanings or the run folder's path. En
 > Give N ideas that differ in mechanism, not in wording. Include at least two you think most people would dismiss. For each: a title, the core idea in 2-3 sentences, why it might work, the assumption most likely to be false, and the cheapest test that could kill it. Work only from this brief and the web; do not look through local files. Mark any claim about prior work that you did not check as unverified.
 
 ## 2. Diverge, blind
+First run `RUN limits`. Used up: say when it resets, and offer to write your own list now and add Codex's later. At 80% or more: say so and go on. If it cannot be read, go on.
+
 1. Start Codex with Bash `run_in_background: true`:
    `RUN ask --prompt-file <run>/brief.md --out <run>/codex.md [--model M] [--effort E]`
    The first line it prints names the model and effort. Tell the user which one is running.
