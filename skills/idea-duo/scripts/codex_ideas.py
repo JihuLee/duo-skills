@@ -11,6 +11,7 @@ from pathlib import Path
 
 CODEX_HOME = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "idea-duo" / "config.json"
+NO_LIST = "Codex has no model list yet. Run `codex login`, start `codex` once, then retry."
 DEFAULTS = {"model": "astra-latest", "effort": "inherit"}
 
 
@@ -54,11 +55,13 @@ def resolve(model, effort):
     if model == "inherit":
         slug = None
     elif model.endswith("-latest"):
+        if not models:
+            die(NO_LIST)
         family = model[: -len("-latest")]
         found = [(tuple(map(int, m.group(1).split("."))), s) for s in models
                  if (m := re.fullmatch(rf"gpt-(\d+(?:\.\d+)*)-{re.escape(family)}", s))]
         if not found:
-            die(f"no '{family}' model in Codex's list. Available: {', '.join(models) or 'unknown (run codex once)'}")
+            die(f"no '{family}' model in Codex's list. Available: {', '.join(models)}")
         slug = max(found)[1]
     else:
         slug = model
@@ -90,7 +93,7 @@ def cmd_config(a):
 def cmd_models(_):
     models = load_models()
     if not models:
-        die("Codex has no cached model list. Start codex once, then retry.")
+        die(NO_LIST)
     for slug, efforts in models.items():
         print(f"{slug:20} {', '.join(efforts)}")
 
