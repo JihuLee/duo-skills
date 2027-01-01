@@ -69,5 +69,11 @@ Stop delegating and re-plan when:
 
 Re-plan once. If that fails too, stop and report the best partial result and the exact point where it breaks. That is a useful outcome; do not dress it up. A failed or unreadable call is "no answer", not a wrong answer; retry it once.
 
-## 6. Report
+## 6. Continue later
+The run folder is the memory, so a new Claude session can go on from it. Keep `status.md` there up to date after every step: the task, what the user approved (including what may be sent and the call limit), calls used, results, what comes next.
+- When the user wants to go on, list `research-duo/*/`, pick the matching run (ask only if several fit), and read `status.md` and the latest files first.
+- A prompt file without its `.out.md` means that call never finished, for example because the Codex quota ran out. Run the same call again; it does not count as a failed attempt.
+- Give every new call new file names; never overwrite an answer. Calls already used still count toward the limit.
+
+## 7. Report
 Give the outcome, what was checked and by whom, what is still open, the number of Codex calls, and the files. Two models agreeing is evidence, not proof. Never call something verified because both accepted it.

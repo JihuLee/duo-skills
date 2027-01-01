@@ -65,6 +65,12 @@ This is guidance, so Claude may still miss a chance to delegate. Asking by name 
 
 It is not a copy of an in-app orchestrator mode: Claude Code cannot switch to a GPT model inside its own conversation, so each hand-off is a separate call that carries only the text Claude sends.
 
+## Continue later
+
+Just say "go on with yesterday's label noise ideas", in the same Claude session or a new one. Everything needed is in the run folder (`idea-duo/<date>-<topic>/` or `research-duo/<date>-<topic>/`), so start Claude Code in the same working directory. If your Codex quota ran out midway, the unfinished call is run again and the finished parts are kept.
+
+Codex itself remembers nothing between calls and no Codex session is saved on your computer. Claude sends what is needed again each time.
+
 ## Choose the Codex model
 
 Each skill keeps its own setting. Replace `idea-duo` with `research-duo` as needed.

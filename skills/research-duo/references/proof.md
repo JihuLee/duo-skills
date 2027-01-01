@@ -44,7 +44,7 @@ Send the statement, the full current proof and only the quoted objection. Ask fo
 - At most 5 proving calls in total, unless the user raises it. Referee calls are extra; say how many.
 
 ## 7. Status
-`status.md` holds the claim version, the outcome, each check with its verdict, unchecked citations, open gaps, the number of calls, and this line, which only the user may change:
+Besides what SKILL.md asks for, `status.md` holds the claim version, the outcome, each check with its verdict, unchecked citations, open gaps, the number of calls, and this line, which only the user may change:
 
 `Human check: not done`
 

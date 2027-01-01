@@ -53,5 +53,12 @@ Novelty statements from either model are unverified here. Do not write "new" or 
 ## 4. Attack (only when the user picks ideas or asks)
 Write `<run>/attack.md` with the chosen ideas, not saying who proposed them. Ask for the strongest objection, the closest known approach, and the cheapest experiment that would kill each. Run it with `RUN ask --prompt-file <run>/attack.md --out <run>/attack_codex.md` in the background while you write your own critique to `<run>/attack_claude.md`. Then show only where the two disagree, and what would settle it. One round is enough unless the user wants more.
 
-## 5. Next
+## 5. Continue later
+Codex remembers nothing between calls; the run folder is the memory. It is enough for a new Claude session to go on.
+- When the user wants to go on with an earlier topic, list `idea-duo/*/`, pick the matching run (ask only if several fit), and read its files before doing anything.
+- A prompt file without its answer file means that call never finished, for example because the Codex quota ran out. Run the same call again; do not redo the finished parts. If `claude.md` is missing, write it before opening `codex.md`.
+- To develop an idea further with Codex, write a new prompt file with the brief, that idea in full and the question. Give every new call new file names; never overwrite an answer.
+- After each stage, update `status.md` in the run folder: what is done, what the user decided, what comes next.
+
+## 6. Next
 For a research idea that survives, suggest `novelty-gate` if it is installed. When the user settles on an idea, append a line to `idea-duo/log.md`: date, topic, chosen idea, origin (codex / claude / combined), Codex model. It shows over time which model earns its share.
