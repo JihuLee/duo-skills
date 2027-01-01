@@ -30,8 +30,10 @@ To install only one, add `--skill idea-duo` or `--skill research-duo`.
 ## idea-duo
 
 ```
-/idea-duo ways to detect label noise in small medical datasets, one GPU, two weeks
+/idea-duo ways to get a lab to keep experiment logs, no new tools, under 10 minutes a week
 ```
+
+Any topic works. State your limits (time, money, tools, what you already tried): Codex sees only what is sent, so they keep the ideas realistic.
 
 1. **Diverge.** Both models get the same brief and write separately.
 2. **Converge.** Claude sorts the ideas: only one model had it, both had it, useful combinations, and a top 3.
@@ -67,7 +69,7 @@ It is not a copy of an in-app orchestrator mode: Claude Code cannot switch to a 
 
 ## Continue later
 
-Just say "go on with yesterday's label noise ideas", in the same Claude session or a new one. Everything needed is in the run folder (`idea-duo/<date>-<topic>/` or `research-duo/<date>-<topic>/`), so start Claude Code in the same working directory. If your Codex quota ran out midway, the unfinished call is run again and the finished parts are kept.
+Just say "go on with yesterday's experiment log ideas", in the same Claude session or a new one. Everything needed is in the run folder (`idea-duo/<date>-<topic>/` or `research-duo/<date>-<topic>/`), so start Claude Code in the same working directory. If your Codex quota ran out midway, the unfinished call is run again and the finished parts are kept.
 
 Codex itself remembers nothing between calls and no Codex session is saved on your computer. Claude sends what is needed again each time.
 
