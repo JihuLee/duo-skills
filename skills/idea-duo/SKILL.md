@@ -9,7 +9,7 @@ argument-hint: "[--model M] [--effort E] [--n 8] <topic>  |  config [--model M] 
 
 Two models that do not see each other's ideas cover more ground than one, or than two in conversation. Keep that independence until both lists exist.
 
-Runner: `python3 <this-skill-dir>/scripts/codex_ideas.py` (called `RUN` below). Talk to the user in their language.
+Runner: `python3 <this-skill-dir>/scripts/codex_ask.py` (called `RUN` below). Talk to the user in their language.
 
 ## Model settings
 Map the request to one of these:

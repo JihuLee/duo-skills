@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Run a Codex model on a brief, with a user-configurable model and effort."""
+"""Run a Codex model on a prompt file, with a user-configurable model and effort.
+
+The same file ships in every skill of this repository, so each skill installs on its own.
+Settings are kept per skill, named after the skill's folder.
+"""
 import argparse
 import json
 import os
@@ -10,13 +14,14 @@ import tempfile
 from pathlib import Path
 
 CODEX_HOME = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
-CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "idea-duo" / "config.json"
+SKILL = Path(__file__).resolve().parents[1].name
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / SKILL / "config.json"
 NO_LIST = "Codex has no model list yet. Run `codex login`, start `codex` once, then retry."
 DEFAULTS = {"model": "astra-latest", "effort": "inherit"}
 
 
 def die(msg):
-    sys.exit(f"idea-duo: {msg}")
+    sys.exit(f"{SKILL}: {msg}")
 
 
 def load_config():
@@ -108,9 +113,9 @@ def cmd_ask(a):
     out = Path(a.out).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     print(f"Codex model: {m}, effort: {e}", flush=True)
-    with tempfile.TemporaryDirectory(prefix="idea-duo-") as tmp:
+    with tempfile.TemporaryDirectory(prefix=f"{SKILL}-") as tmp:
         last = Path(tmp) / "last.md"
-        work = Path(tmp) / "work"  # empty, so nothing local leaks into the ideas
+        work = Path(tmp) / "work"  # empty, so Codex starts from the prompt alone
         work.mkdir()
         cmd = ["codex", "exec", "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral",
                "--no-read-memories", "--web-search", a.web_search, "-C", str(work), "-o", str(last)]
